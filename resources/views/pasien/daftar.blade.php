@@ -96,11 +96,14 @@
                     {{-- Keluhan --}}
                     <div class="form-control mb-8">
                         <label class="label pb-1">
-                            <span class="text-sm font-semibold text-gray-700">Keluhan</span>
+                            <span class="text-sm font-semibold text-gray-700">
+                                Keluhan <span class="text-red-500">*</span>
+                            </span>
                         </label>
                         <textarea name="keluhan"
                             class="textarea textarea-bordered border-2 p-4 w-full rounded-lg text-sm h-28 @error('keluhan') textarea-error @enderror"
-                            placeholder="Tulis keluhan anda...">{{ old('keluhan') }}</textarea>
+                            placeholder="Tulis keluhan anda..." required>{{ old('keluhan') }}</textarea>
+
                         @error('keluhan')
                             <span class="text-red-500 text-xs mt-1">{{ $message }}</span>
                         @enderror

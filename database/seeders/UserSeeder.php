@@ -23,13 +23,25 @@ class UserSeeder extends Seeder
             ],
             [
                 'nama' => 'Dokter',
-                'email' => 'dokter@gmail.com',
+                'email' => 'dokter1@gmail.com',
                 'password' => Hash::make('dokter'),
                 'role' => 'dokter'
             ],
             [
                 'nama' => 'Pasien',
-                'email' => 'pasien@gmail.com',
+                'email' => 'pasien1@gmail.com',
+                'password' => Hash::make('pasien'),
+                'role' => 'pasien'
+            ],
+            [
+                'nama' => 'Dokter',
+                'email' => 'dokter2@gmail.com',
+                'password' => Hash::make('dokter'),
+                'role' => 'dokter'
+            ],
+            [
+                'nama' => 'Pasien',
+                'email' => 'pasien2@gmail.com',
                 'password' => Hash::make('pasien'),
                 'role' => 'pasien'
             ]

@@ -34,25 +34,32 @@
                                 {{ optional($riwayat->jadwalPeriksa->dokter)->nama }}
                             </td>
                             <td class="px-6 py-4">
-                                {{ $riwayat->jadwalPeriksa->hari ?? '-' }} <br>
+                                {{ $riwayat->tanggal_jadwal->locale('id')->translatedFormat('l, d F Y') }}
+                                <br>
                                 <span class="text-xs text-slate-400">
-                                    {{ \Carbon\Carbon::parse($riwayat->jadwalPeriksa->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($riwayat->jadwalPeriksa->jam_selesai)->format('H:i') }}
+                                    {{ \Carbon\Carbon::parse($riwayat->jadwalPeriksa->jam_mulai)->format('H:i') }} -
+                                    {{ \Carbon\Carbon::parse($riwayat->jadwalPeriksa->jam_selesai)->format('H:i') }}
                                 </span>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600">
+                                <span
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600">
                                     {{ $riwayat->no_antrian }}
                                 </span>
                             </td>
                             <td class="px-6 py-4">
-                                @if($riwayat->periksas && $riwayat->periksas->count() > 0)
-                                    <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Sudah Diperiksa</span>
+                                @if ($riwayat->periksas && $riwayat->periksas->count() > 0)
+                                    <span
+                                        class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Sudah
+                                        Diperiksa</span>
                                 @else
-                                    <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold">Menunggu Antrian</span>
+                                    <span
+                                        class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold">Menunggu
+                                        Antrian</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-right">
-                                @if($riwayat->periksas && $riwayat->periksas->count() > 0)
+                                @if ($riwayat->periksas && $riwayat->periksas->count() > 0)
                                     <a href="{{ route('pasien.riwayat.show', $riwayat->id) }}"
                                         class="btn btn-sm bg-blue-500 hover:bg-blue-600 text-white border-none rounded-lg px-4">
                                         <i class="fas fa-eye"></i> Detail
