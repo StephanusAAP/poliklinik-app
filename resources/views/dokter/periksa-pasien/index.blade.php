@@ -17,6 +17,7 @@
                         <th class="px-6 py-4 font-semibold">PASIEN</th>
                         <th class="px-6 py-4 font-semibold">KELUHAN</th>
                         <th class="px-6 py-4 font-semibold">NO ANTRIAN</th>
+                        <th class="px-6 py-4 font-semibold">JADWAL PERIKSA</th>
                         <th class="px-6 py-4 font-semibold text-center">AKSI</th>
                     </tr>
                 </thead>
@@ -36,6 +37,16 @@
                                 <span
                                     class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600">
                                     {{ $daftar->no_antrian }}
+                                </span>
+                            </td>
+
+                            {{-- Waktu Periksa --}}
+                            <td class="px-6 py-4">
+                                {{ $daftar->tanggal_jadwal?->locale('id')->translatedFormat('l, d F Y') ?? '-' }}
+                                <br>
+                                <span class="text-xs text-slate-400">
+                                    {{ \Carbon\Carbon::parse($daftar->jadwalPeriksa->jam_mulai)->format('H:i') }} -
+                                    {{ \Carbon\Carbon::parse($daftar->jadwalPeriksa->jam_selesai)->format('H:i') }}
                                 </span>
                             </td>
 

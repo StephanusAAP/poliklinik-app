@@ -39,7 +39,9 @@
                 <div class="bg-white rounded-xl p-4 flex flex-col items-center justify-center min-w-[120px] shadow-md">
                     <p class="text-slate-600 text-[10px] font-bold mb-1 uppercase text-center">Sedang Dilayani</p>
 
-                    <p id="nomor-dilayani-{{ $antrianAktif->id_jadwal }}" class="text-5xl font-bold text-[#4C51F7]">
+                    <p id="nomor-dilayani-{{ $antrianAktif->id_jadwal }}"
+                        data-antrian-channel="antrian.{{ $antrianAktif->id_jadwal }}.{{ $antrianAktif->tanggal_jadwal->toDateString() }}"
+                        class="text-5xl font-bold text-[#4C51F7]">
                         {{ $antrianSekarang ?? 0 }}
                     </p>
 
@@ -97,7 +99,8 @@
                             <td class="px-6 py-4 text-center">
                                 <span
                                     class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-100 font-bold text-indigo-700"
-                                    id="tabel-nomor-dilayani-{{ $jadwal->id }}">
+                                    id="tabel-nomor-dilayani-{{ $jadwal->id }}"
+                                    data-antrian-channel="antrian.{{ $jadwal->id }}.{{ $jadwal->tanggal_tampilan->toDateString() }}">
                                     {{ $jadwal->antrian_sekarang ?? 0 }}
                                 </span>
                             </td>
@@ -114,21 +117,37 @@
         </div>
     </div>
 
-    @vite(['resources/js/app.js'])
     <script type="module">
-        @foreach ($jadwals as $jadwal)
-            Echo.channel('antrian.{{ $jadwal->id }}')
+        const daftarChannel = new Map();
+
+        document.querySelectorAll('[data-antrian-channel]')
+            .forEach(elemen => {
+                const channel = elemen.dataset.antrianChannel;
+
+                if (!daftarChannel.has(channel)) {
+                    daftarChannel.set(channel, []);
+                }
+
+                daftarChannel.get(channel).push(elemen);
+            });
+
+        daftarChannel.forEach((elements, channel) => {
+
+            window.Echo.channel(channel)
                 .listen('.AntrianDiupdate', (e) => {
-                    let tabelNomor = document.getElementById('tabel-nomor-dilayani-{{ $jadwal->id }}');
-                    if (tabelNomor) tabelNomor.innerText = e.nomorSekarang;
-                    @if (isset($antrianAktif) && $antrianAktif)
-                        if ('{{ $antrianAktif->id_jadwal }}' == e.idJadwal) {
-                            let bannerNomor = document.getElementById('nomor-dilayani-{{ $antrianAktif->id_jadwal }}');
-                            if (bannerNomor) bannerNomor.innerText = e.nomorSekarang;
-                        }
-                    @endif
+
+                    console.log('Antrian diperbarui:', e);
+
+                    elements.forEach(elemen => {
+                        elemen.textContent = Math.max(
+                            Number(elemen.textContent.trim()) || 0,
+                            Number(e.nomorSekarang) || 0
+                        );
+                    });
+
                 });
-        @endforeach
+
+        });
     </script>
 
 </x-layouts.app>
