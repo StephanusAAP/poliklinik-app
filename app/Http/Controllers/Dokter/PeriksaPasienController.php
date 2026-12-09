@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use App\Events\AntrianDiupdate;
 
 class PeriksaPasienController extends Controller
 {
@@ -82,7 +83,7 @@ class PeriksaPasienController extends Controller
             'obat_json.*.exists' => 'Obat yang dipilih tidak tersedia.',
         ])->validate();
 
-        DB::transaction(function () use ($request, $obatIds) {
+        $daftarPoli = DB::transaction(function () use ($request, $obatIds) {
 
             // Pastikan pasien merupakan pasien dokter yang login
             $daftarPoli = DaftarPoli::whereHas(
@@ -118,7 +119,7 @@ class PeriksaPasienController extends Controller
                 if ($obat->stok < 1) {
                     throw ValidationException::withMessages([
                         'obat_json' =>
-                            'Stok obat ' . $obat->nama_obat . ' sudah habis.',
+                        'Stok obat ' . $obat->nama_obat . ' sudah habis.',
                     ]);
                 }
             }
@@ -145,7 +146,28 @@ class PeriksaPasienController extends Controller
                 $obat->decrement('stok', 1);
             }
 
+            return $daftarPoli;
         }, 3);
+
+        try {
+            $tanggalJadwal = $daftarPoli->tanggal_jadwal->toDateString();
+
+            $nomorSekarang = DaftarPoli::where(
+                'id_jadwal',
+                $daftarPoli->id_jadwal
+            )
+                ->whereDate('tanggal_jadwal', $tanggalJadwal)
+                ->whereHas('periksas')
+                ->max('no_antrian') ?? 0;
+
+            event(new AntrianDiupdate(
+                $daftarPoli->id_jadwal,
+                $tanggalJadwal,
+                (int) $nomorSekarang
+            ));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()
             ->route('periksa-pasien.index')

@@ -8,7 +8,7 @@ use App\Models\JadwalPeriksa;
 use App\Models\Poli;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PoliController extends Controller
 {
@@ -45,51 +45,29 @@ class PoliController extends Controller
                 ->with('type', 'error');
         }
 
-        $jumlahSudahDaftar = DaftarPoli::where(
-            'id_jadwal',
-            $request->id_jadwal
-        )->count();
+        DB::transaction(function () use ($request) {
 
-        // Menentukan tanggal jadwal pemeriksaan
-        $jadwal = JadwalPeriksa::findOrFail($request->id_jadwal);
+            $jadwal = JadwalPeriksa::lockForUpdate()
+                ->findOrFail($request->id_jadwal);
 
-        $daftarHari = [
-            'Senin' => 1,
-            'Selasa' => 2,
-            'Rabu' => 3,
-            'Kamis' => 4,
-            'Jumat' => 5,
-            'Sabtu' => 6,
-            'Minggu' => 7,
-        ];
+            $tanggalJadwal = $jadwal->tanggalBerikutnya()
+                ->toDateString();
 
-        $sekarang = Carbon::now('Asia/Jakarta');
+            $nomorTerakhir = DaftarPoli::where(
+                'id_jadwal',
+                $jadwal->id
+            )
+                ->whereDate('tanggal_jadwal', $tanggalJadwal)
+                ->max('no_antrian') ?? 0;
 
-        $hariJadwal = $daftarHari[$jadwal->hari];
-
-        $selisihHari = (
-            $hariJadwal - $sekarang->dayOfWeekIso + 7
-        ) % 7;
-
-        $tanggalJadwal = $sekarang->copy()->addDays($selisihHari);
-
-        $jamSelesai = Carbon::parse(
-            $tanggalJadwal->toDateString() . ' ' . $jadwal->jam_selesai,
-            'Asia/Jakarta'
-        );
-
-        if ($selisihHari === 0 && $sekarang->gte($jamSelesai)) {
-            $tanggalJadwal->addWeek();
-        }
-
-        // Simpan pendaftaran
-        DaftarPoli::create([
-            'id_pasien' => $request->id_pasien,
-            'id_jadwal' => $request->id_jadwal,
-            'tanggal_jadwal' => $tanggalJadwal->toDateString(),
-            'keluhan' => $request->keluhan,
-            'no_antrian' => $jumlahSudahDaftar + 1,
-        ]);
+            DaftarPoli::create([
+                'id_pasien' => $request->id_pasien,
+                'id_jadwal' => $jadwal->id,
+                'tanggal_jadwal' => $tanggalJadwal,
+                'keluhan' => $request->keluhan,
+                'no_antrian' => $nomorTerakhir + 1,
+            ]);
+        }, 3);
 
         return redirect()
             ->back()
