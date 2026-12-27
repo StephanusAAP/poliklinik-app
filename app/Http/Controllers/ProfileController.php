@@ -16,12 +16,16 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'min:8', 'confirmed', 'different:current_password'],
+            'password' => ['required', 'min:8', 'different:current_password'],
+            'password_confirmation' => ['required', 'same:password'],
         ], [
+            'current_password.required' => 'Password lama wajib diisi.',
             'current_password.current_password' => 'Password lama tidak cocok dengan akun Anda.',
+            'password.required' => 'Password baru wajib diisi.',
             'password.min' => 'Password baru minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password baru tidak sama.',
             'password.different' => 'Password baru tidak boleh sama dengan password lama.',
+            'password_confirmation.required' => 'Konfirmasi password wajib diisi.',
+            'password_confirmation.same' => 'Konfirmasi password baru tidak sama.',
         ]);
 
         $request->user()->update([

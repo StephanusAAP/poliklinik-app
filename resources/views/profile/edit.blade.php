@@ -66,7 +66,14 @@
                             <span class="text-sm font-semibold text-gray-700">Konfirmasi Password Baru</span>
                         </label>
                         <input type="password" name="password_confirmation"
-                            class="input input-bordered border-2 px-4 w-full rounded-lg text-sm" required>
+                            class="input input-bordered border-2 px-4 w-full rounded-lg text-sm @error('password_confirmation') input-error @enderror"
+                            required>
+
+                        @error('password_confirmation')
+                            <span class="text-red-500 text-xs mt-1">
+                                {{ $message }}
+                            </span>
+                        @enderror
                     </div>
 
                     {{-- Buttons: Simpan dan Batal --}}

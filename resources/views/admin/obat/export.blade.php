@@ -11,6 +11,7 @@
                 <th style="font-weight: bold; text-align: center;">Nama Obat</th>
                 <th style="font-weight: bold; text-align: center;">Kemasan</th>
                 <th style="font-weight: bold; text-align: center;">Harga</th>
+                <th style="font-weight: bold; text-align: center;">Stok</th>
             </tr>
         </thead>
         <tbody>
@@ -20,6 +21,7 @@
                 <td>{{ $obat->nama_obat }}</td>
                 <td>{{ $obat->kemasan }}</td>
                 <td>{{ $obat->harga }}</td>
+                <td>{{ $obat->stok }}</td>
             </tr>
             @endforeach
         </tbody>
