@@ -1,8 +1,19 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-    <title>Export Data Obat</title>
+    <meta charset="UTF-8">
+    <title>Data Obat</title>
+
+    @if ($printPdf ?? false)
+        @include('admin.template.pdf', [
+            'orientation' => 'portrait',
+        ])
+    @else
+        @include('admin.template.excel')
+    @endif
 </head>
+
 <body>
     <table border="1">
         <thead>
@@ -15,16 +26,17 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($obats as $index => $obat)
-            <tr>
-                <td>{{ $index + 1 }}</td>
-                <td>{{ $obat->nama_obat }}</td>
-                <td>{{ $obat->kemasan }}</td>
-                <td>{{ $obat->harga }}</td>
-                <td>{{ $obat->stok }}</td>
-            </tr>
+            @foreach ($obats as $index => $obat)
+                <tr>
+                    <td>{{ $index + 1 }}</td>
+                    <td>{{ $obat->nama_obat }}</td>
+                    <td>{{ $obat->kemasan }}</td>
+                    <td>{{ $obat->harga }}</td>
+                    <td>{{ $obat->stok }}</td>
+                </tr>
             @endforeach
         </tbody>
     </table>
 </body>
+
 </html>

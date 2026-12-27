@@ -2,7 +2,16 @@
 <html>
 
 <head>
-    <title>Export Data Pasien</title>
+    <meta charset="UTF-8">
+    <title>Data Pasien</title>
+
+    @if ($printPdf ?? false)
+        @include('admin.template.pdf', [
+            'orientation' => 'landscape',
+        ])
+    @else
+        @include('admin.template.excel')
+    @endif
 </head>
 
 <body>

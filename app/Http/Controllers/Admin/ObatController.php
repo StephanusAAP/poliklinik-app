@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Obat;
 use Illuminate\Http\Request;
+use App\Exports\TableExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ObatController extends Controller
 {
@@ -85,12 +88,25 @@ class ObatController extends Controller
             ->with('type', 'success');
     }
 
-    public function export()
+    public function export(Request $request)
     {
-        $obats = \App\Models\Obat::all();
+        $obats = Obat::all();
 
-        return response(view('admin.obat.export', compact('obats')))
-            ->header('Content-Type', 'application/vnd.ms-excel')
-            ->header('Content-Disposition', 'attachment; filename="Data_Obat.xls"');
+        if ($request->query('format') === 'pdf') {
+            return Pdf::loadView('admin.obat.export', [
+                'obats' => $obats,
+                'printPdf' => true,
+            ])
+                ->setPaper('a4', 'portrait')
+                ->download('Data_Obat.pdf');
+        }
+
+        return Excel::download(
+            new TableExport(
+                'admin.obat.export',
+                compact('obats')
+            ),
+            'Data_Obat.xlsx'
+        );
     }
 }

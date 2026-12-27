@@ -16,6 +16,7 @@
                         <th class="px-6 py-4 font-semibold">ID</th>
                         <th class="px-6 py-4 font-semibold">PASIEN</th>
                         <th class="px-6 py-4 font-semibold">KELUHAN</th>
+                        <th class="px-6 py-4 font-semibold">JADWAL PERIKSA</th>
                         <th class="px-6 py-4 font-semibold">NO ANTRIAN</th>
                         <th class="px-6 py-4 font-semibold text-center">AKSI</th>
                     </tr>
@@ -31,6 +32,18 @@
                             </td>
 
                             <td class="px-6 py-4">{{ $daftar->keluhan }}</td>
+
+                            <td class="px-6 py-4">
+                                {{ $daftar->tanggal_jadwal?->locale('id')->translatedFormat('l, d F Y') ?? '-' }}
+
+                                <br>
+
+                                <span class="text-xs text-slate-400">
+                                    {{ \Carbon\Carbon::parse($daftar->jadwalPeriksa->jam_mulai)->format('H:i') }}
+                                    -
+                                    {{ \Carbon\Carbon::parse($daftar->jadwalPeriksa->jam_selesai)->format('H:i') }}
+                                </span>
+                            </td>
 
                             <td class="px-6 py-4">
                                 <span
@@ -57,7 +70,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-8 text-center text-slate-500">
+                            <td colspan="6" class="px-6 py-8 text-center text-slate-500">
                                 Belum ada antrian pasien untuk jadwal ini.
                             </td>
                         </tr>
